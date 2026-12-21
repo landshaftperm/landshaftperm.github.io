@@ -331,8 +331,14 @@ dialog::backdrop{background:rgba(8,18,12,.6);backdrop-filter:blur(3px)}
 @media(max-width:640px){.ck-bar{flex-direction:column;align-items:stretch}.ck-card,.ck-pixel{left:10px;right:10px;bottom:10px;width:auto}.ck-pixel .ck-btns{padding-left:0}.ck-btns .btn{flex:1}}
 .demo-note{z-index:30}
 
-.ck-deco{position:absolute;right:8px;bottom:calc(100% - 3px);width:150px;height:51px;pointer-events:none;transform-origin:50% 100%;animation:ckGrow .7s .2s cubic-bezier(.34,1.56,.64,1) both}
-.ck-deco svg{width:100%;height:100%;display:block}
 .ck-card .btn.sm{min-height:36px;padding:0 14px;font-size:13.5px}
-@keyframes ckGrow{from{transform:scaleY(0)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.ck-deco{animation:none}}
+
+.ck-t{display:flex;align-items:center;gap:6px;font:700 14.5px/1.2 'Unbounded',sans-serif;margin-bottom:5px}
+.ck-card .ck-t{font-size:13.5px}
+.ck-t svg{width:18px;height:18px;flex:none}
+.ck-card .ck-btns{align-items:center}
+.ck-fl{margin-left:auto;width:46px;height:46px;flex:none;margin-top:-6px;margin-bottom:-4px;transform-origin:50% 80%;animation:ckFl .8s .3s cubic-bezier(.34,1.56,.64,1) both}
+.ck-fl svg{width:100%;height:100%;display:block}
+@keyframes ckFl{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ck-fl{animation:none}}
+@media(max-width:640px){.ck-card .ck-btns .btn{flex:1}}

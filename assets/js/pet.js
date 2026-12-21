@@ -229,7 +229,7 @@ class Pet {
     // не стоять на корзине и плашке cookie
     [document.getElementById('cartbar'), document.querySelector('.ck:not(.out)')].forEach(bar => {
       if (!bar || bar.hidden) return;
-      const r = bar.getBoundingClientRect(), top = r.top - (bar.classList.contains('ck-card') ? -8 : 0);
+      const r = bar.getBoundingClientRect(), top = r.top - (0);
       const me = { l: this.pos.x, r: this.pos.x + this.w, t: this.pos.y, b: this.pos.y + this.h };
       if (me.r > r.left - 6 && me.l < r.right + 6 && me.b > top - 6) { this.pos.y = top - this.h - 10; this.place(false); }
     });
