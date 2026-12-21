@@ -191,7 +191,14 @@ dialog::backdrop{background:rgba(5,12,8,.55)}
 .colors{display:flex;gap:16px;flex-wrap:wrap}
 .colors label{display:grid;gap:4px;font-size:13.5px;font-weight:500}
 .colors input{width:64px;height:40px;padding:2px}
-.brand svg g{transform-box:view-box;transform-origin:32px 30px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
-.brand:hover svg .pe-o{transform:rotate(20deg) scale(1.08)}
-.brand:hover svg .pe-i{transform:rotate(-30deg) scale(1.12)}
+
+/* пион в логотипе: при наведении распускается, травка покачивается */
+.brand svg{overflow:visible}
+.brand svg .pe-o,.brand svg .pe-i,.brand svg .pe-c,.brand svg .pe-l{transform-box:view-box;transform-origin:32px 24px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.brand svg .pe-l{transform-origin:32px 61px}
+.brand:hover svg .pe-o,.brand:focus-visible svg .pe-o{transform:rotate(20deg) scale(1.08)}
+.brand:hover svg .pe-i,.brand:focus-visible svg .pe-i{transform:rotate(-30deg) scale(1.12)}
 .brand:hover svg .pe-c{transform:scale(1.25)}
+.brand:hover svg .pe-l{animation:peSway 1.2s ease-in-out}
+@keyframes peSway{30%{transform:skewX(-6deg)}70%{transform:skewX(4deg)}}
+@media (prefers-reduced-motion:reduce){.brand svg g{transition:none;animation:none}}
