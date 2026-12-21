@@ -4,7 +4,6 @@
 const KEY = 'lp_cookie';
 let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
 window.CookieConsent = { get: () => saved, onAll: fn => { if (saved === 'all') fn(); else document.addEventListener('cookie:all', fn, { once: true }); } };
-if (saved) return;
 
 const COOKIE_PX = ['....oooo....', '..oobbbboo..', '.obbcbbbbbo.', '.obbbbbdbbo.', 'obdbbbbbbcbo', 'obbbbcbbbbbo', 'obbbbbbbdbbo', 'obcbbbbbbbbo', '.obbbdbbcbo.', '.obbbbbbbbo.', '..oobbbboo..', '....oooo....'];
 const pxCookie = () => {
@@ -29,6 +28,9 @@ el.addEventListener('click', e => {
   el.classList.add('out'); setTimeout(() => { el.remove(); if (window.GardenPet) { const p = GardenPet.pet, h = p.homePos(); p.pos.y = h.y; p.place(false); } }, 350);
 });
 const petAvoid = () => window.GardenPet && GardenPet.pet.avoid();
-const show = () => { document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); setTimeout(petAvoid, 50); };
-setTimeout(show, 900);
+const show = () => { if (el.isConnected) return; el.classList.remove('out', 'in'); document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); setTimeout(petAvoid, 50); };
+// ссылка в подвале, чтобы заново открыть плашку и поменять выбор
+const foot = document.querySelector('.foot-in');
+if (foot) { const a = document.createElement('button'); a.type = 'button'; a.className = 'ck-link'; a.textContent = 'Настройки cookie'; a.onclick = show; foot.appendChild(a); }
+if (!saved || /[?&]cookie/.test(location.search)) setTimeout(show, 900);
 })();
