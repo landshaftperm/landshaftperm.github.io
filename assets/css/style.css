@@ -17,7 +17,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:68px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 'Onest',system-ui,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%}
@@ -45,10 +45,10 @@ p{margin:0 0 1em}
 
 /* шапка */
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:20px;height:60px}
+.top-in{display:flex;align-items:center;gap:20px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 13px/1.1 var(--f-head);color:var(--green)}
 :root[data-theme=dark] .logo,.logo{color:light-dark(#1c3a29,#cfe6c0)}
-.logo svg{width:46px;height:46px;flex:none;margin:-4px 0}
+.logo svg{width:44px;height:44px;flex:none}
 .menu{display:flex;gap:22px;margin-left:auto}
 .menu a{position:relative;text-decoration:none;font-weight:500;color:var(--muted);transition:color .2s}
 .menu a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--acc-d);transform:scaleX(0);transform-origin:left;transition:transform .28s ease}
@@ -59,7 +59,7 @@ p{margin:0 0 1em}
 .burger i{display:block;height:2px;background:var(--ink);border-radius:2px}
 @media(max-width:1060px){.top-phone{display:none}}
 @media(max-width:900px){
-  .menu{position:fixed;inset:60px 0 auto 0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 16px;display:none}
+  .menu{position:fixed;inset:68px 0 auto 0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 16px;display:none}
   .menu.open{display:flex}
   .menu a{padding:14px 4px;font-size:18px;border-bottom:1px solid var(--line)}
   .burger{display:flex;margin-left:0}
@@ -303,13 +303,24 @@ dialog::backdrop{background:rgba(8,18,12,.6);backdrop-filter:blur(3px)}
 .foot-nav a:hover{color:var(--acc-d)}
 @media(min-width:900px){.plants[data-limit="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+/* пион в логотипе: при наведении распускается */
+.logo svg{overflow:visible}
+.logo svg .pe-o,.logo svg .pe-i,.logo svg .pe-c,.logo svg .pe-l{transform-box:view-box;transform-origin:32px 30px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.logo svg .pe-l{transform-origin:32px 52px}
+.logo:hover svg .pe-o,.logo:focus-visible svg .pe-o{transform:rotate(20deg) scale(1.08)}
+.logo:hover svg .pe-i,.logo:focus-visible svg .pe-i{transform:rotate(-30deg) scale(1.12)}
+.logo:hover svg .pe-c{transform:scale(1.25)}
+.logo:hover svg .pe-l{transform:rotate(-6deg) scale(1.05)}
+.logo span{transition:color .3s}
+.logo:hover span{color:#7638f5}
+@media (prefers-reduced-motion:reduce){.logo svg .pe-o,.logo svg .pe-i,.logo svg .pe-c,.logo svg .pe-l{transition:none}}
 
 /* ---------- плашка cookie ---------- */
 .ck{position:fixed;z-index:35;display:flex;align-items:center;gap:14px 18px;font-size:14.5px;line-height:1.45;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.34,1.4,.64,1)}
 .ck.in{opacity:1;transform:none}.ck.out{opacity:0;transform:translateY(16px)}
 .ck p{margin:0}.ck b{font-weight:600}
 .ck-btns{display:flex;gap:8px;flex:none}
-.ck-card{left:20px;bottom:20px;width:min(380px,calc(100vw - 40px));flex-direction:column;align-items:stretch;padding:18px 18px 16px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(20,34,26,.18)}
+.ck-card{left:20px;bottom:20px;width:min(316px,calc(100vw - 40px));flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px 14px;font-size:13.5px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(20,34,26,.18)}
 .ck-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--acc)}
 .ck-bar{left:0;right:0;bottom:0;padding:14px max(20px,calc((100vw - 1180px)/2));background:var(--green);color:#eef4ea;justify-content:space-between}
 .ck-bar .btn.line{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
@@ -320,15 +331,8 @@ dialog::backdrop{background:rgba(8,18,12,.6);backdrop-filter:blur(3px)}
 @media(max-width:640px){.ck-bar{flex-direction:column;align-items:stretch}.ck-card,.ck-pixel{left:10px;right:10px;bottom:10px;width:auto}.ck-pixel .ck-btns{padding-left:0}.ck-btns .btn{flex:1}}
 .demo-note{z-index:30}
 
-/* пион в логотипе: при наведении распускается, травка покачивается */
-.logo svg{overflow:visible}
-.logo svg .pe-o,.logo svg .pe-i,.logo svg .pe-c,.logo svg .pe-l{transform-box:view-box;transform-origin:32px 24px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
-.logo svg .pe-l{transform-origin:32px 61px}
-.logo:hover svg .pe-o,.logo:focus-visible svg .pe-o{transform:rotate(20deg) scale(1.08)}
-.logo:hover svg .pe-i,.logo:focus-visible svg .pe-i{transform:rotate(-30deg) scale(1.12)}
-.logo:hover svg .pe-c{transform:scale(1.25)}
-.logo:hover svg .pe-l{animation:peSway 1.2s ease-in-out}
-@keyframes peSway{30%{transform:skewX(-6deg)}70%{transform:skewX(4deg)}}
-@media (prefers-reduced-motion:reduce){.logo svg g{transition:none;animation:none}}
-.logo span{transition:color .3s}
-.logo:hover span{color:#7638f5}
+.ck-deco{position:absolute;right:8px;bottom:calc(100% - 3px);width:150px;height:51px;pointer-events:none;transform-origin:50% 100%;animation:ckGrow .7s .2s cubic-bezier(.34,1.56,.64,1) both}
+.ck-deco svg{width:100%;height:100%;display:block}
+.ck-card .btn.sm{min-height:36px;padding:0 14px;font-size:13.5px}
+@keyframes ckGrow{from{transform:scaleY(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.ck-deco{animation:none}}
