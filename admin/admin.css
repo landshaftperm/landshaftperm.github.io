@@ -191,3 +191,7 @@ dialog::backdrop{background:rgba(5,12,8,.55)}
 .colors{display:flex;gap:16px;flex-wrap:wrap}
 .colors label{display:grid;gap:4px;font-size:13.5px;font-weight:500}
 .colors input{width:64px;height:40px;padding:2px}
+.brand svg g{transform-box:view-box;transform-origin:32px 30px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.brand:hover svg .pe-o{transform:rotate(20deg) scale(1.08)}
+.brand:hover svg .pe-i{transform:rotate(-30deg) scale(1.12)}
+.brand:hover svg .pe-c{transform:scale(1.25)}

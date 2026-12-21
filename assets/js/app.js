@@ -315,6 +315,8 @@ function applyPromo(P) {
   if (P.seo_title) document.title = P.seo_title;
   if (P.seo_desc) document.querySelector('meta[name=description]').content = P.seo_desc;
   const id = String(P.metrika_id || '').replace(/\D/g, '');
+  // Метрика только после согласия на cookie
+  if (id && window.CookieConsent && CookieConsent.get() !== 'all') { CookieConsent.onAll(() => applyPromo(P)); return; }
   if (id) {
     window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); }; window.ym.l = Date.now();
     const sc = document.createElement('script'); sc.async = true; sc.src = 'https://mc.yandex.ru/metrika/tag.js'; document.head.appendChild(sc);

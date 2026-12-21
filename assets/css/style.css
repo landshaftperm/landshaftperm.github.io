@@ -302,3 +302,31 @@ dialog::backdrop{background:rgba(8,18,12,.6);backdrop-filter:blur(3px)}
 .foot-nav a{color:var(--muted);text-decoration:none}
 .foot-nav a:hover{color:var(--acc-d)}
 @media(min-width:900px){.plants[data-limit="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* пион в логотипе: при наведении распускается */
+.logo svg,.brand svg{overflow:visible}
+.logo svg g,.brand svg g{transform-box:view-box;transform-origin:32px 30px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.logo svg .pe-l{transform-origin:32px 52px}
+.logo:hover svg .pe-o,.logo:focus-visible svg .pe-o{transform:rotate(20deg) scale(1.08)}
+.logo:hover svg .pe-i,.logo:focus-visible svg .pe-i{transform:rotate(-30deg) scale(1.12)}
+.logo:hover svg .pe-c{transform:scale(1.25)}
+.logo:hover svg .pe-l{transform:rotate(-6deg) scale(1.05)}
+.logo span{transition:color .3s}
+.logo:hover span{color:#7638f5}
+@media (prefers-reduced-motion:reduce){.logo svg g{transition:none}}
+
+/* ---------- плашка cookie ---------- */
+.ck{position:fixed;z-index:35;display:flex;align-items:center;gap:14px 18px;font-size:14.5px;line-height:1.45;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.34,1.4,.64,1)}
+.ck.in{opacity:1;transform:none}.ck.out{opacity:0;transform:translateY(16px)}
+.ck p{margin:0}.ck b{font-weight:600}
+.ck-btns{display:flex;gap:8px;flex:none}
+.ck-card{left:20px;bottom:20px;width:min(380px,calc(100vw - 40px));flex-direction:column;align-items:stretch;padding:18px 18px 16px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(20,34,26,.18)}
+.ck-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--acc)}
+.ck-bar{left:0;right:0;bottom:0;padding:14px max(20px,calc((100vw - 1180px)/2));background:var(--green);color:#eef4ea;justify-content:space-between}
+.ck-bar .btn.line{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.ck-pixel{left:20px;bottom:20px;width:min(400px,calc(100vw - 40px));flex-wrap:wrap;padding:16px;background:#fff;color:#14221a;border-radius:12px 12px 12px 2px;box-shadow:0 0 0 2px #1f2a22,0 6px 0 rgba(20,34,26,.15)}
+.ck-pixel p{flex:1 1 220px}.ck-ic{width:44px;height:44px;flex:none;animation:ckWob 2.4s ease-in-out infinite}.ck-ic svg{width:100%;height:100%}
+.ck-pixel .ck-btns{width:100%;padding-left:62px}
+@keyframes ckWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-2px)}}
+@media(max-width:640px){.ck-bar{flex-direction:column;align-items:stretch}.ck-card,.ck-pixel{left:10px;right:10px;bottom:10px;width:auto}.ck-pixel .ck-btns{padding-left:0}.ck-btns .btn{flex:1}}
+.demo-note{z-index:30}

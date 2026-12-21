@@ -205,21 +205,23 @@ class Pet {
     this.tabCv = tab.querySelector('canvas');
     document.body.append(root, tab);
     const st = store.get(LS, {});
-    this.pos = st.pos ? { x: st.pos.x * innerWidth, y: st.pos.y * innerHeight } : this.homePos();
+    // при каждом заходе на страницу Фёдор появляется справа внизу, не у самого края
+    this.pos = this.homePos();
     this.place(true);
     if (st.hidden) this.hide(true);
   }
-  homePos() { return { x: innerWidth - this.w - 14, y: innerHeight - this.h - (innerWidth < 640 ? 74 : 18) }; }
+  homePos() { const mob = innerWidth < 640; return { x: innerWidth - this.w - (mob ? 12 : 44), y: innerHeight - this.h - (mob ? 78 : 56) }; }
   clamp() {
-    const m = 6;
+    const m = innerWidth < 640 ? 6 : 16;
     this.pos.x = Math.max(m, Math.min(innerWidth - this.w - m, this.pos.x));
-    this.pos.y = Math.max(m + 40, Math.min(innerHeight - this.h - m, this.pos.y));
+    this.pos.y = Math.max(90, Math.min(innerHeight - this.h - m, this.pos.y)); // сверху место под облачко
   }
   place(save) {
     this.clamp();
     this.root.style.transform = `translate(${Math.round(this.pos.x)}px,${Math.round(this.pos.y)}px)`;
     this.root.classList.toggle('left', this.pos.x < innerWidth / 2);
     if (save) store.set(LS, Object.assign(store.get(LS, {}), { pos: { x: this.pos.x / innerWidth, y: this.pos.y / innerHeight } }));
+    if (this.bubble && this.bubble.classList.contains('on')) this.fitBubble();
     this.onMove && this.onMove();
   }
   // Не закрывать панель корзины и кнопки внизу экрана
@@ -246,10 +248,19 @@ class Pet {
   say(text, ms, onClick) {
     if (!text || this.hidden) return;
     const b = this.bubble;
-    b.textContent = text; b.classList.add('on'); b.classList.toggle('click', !!onClick);
+    b.textContent = text; b.style.translate = ''; b.classList.add('on'); b.classList.toggle('click', !!onClick);
+    this.fitBubble();
     b.onclick = onClick ? () => { b.classList.remove('on'); onClick(); } : null;
     this.talk = Math.min(24, 6 + text.length / 4);
     clearTimeout(this.sayT); this.sayT = setTimeout(() => b.classList.remove('on'), ms || Math.max(2600, text.length * 70));
+  }
+  // облачко не должно уходить за края экрана
+  fitBubble() {
+    const b = this.bubble; b.style.translate = '';
+    const r = b.getBoundingClientRect(), m = 10;
+    const dx = r.left < m ? m - r.left : r.right > innerWidth - m ? innerWidth - m - r.right : 0;
+    const dy = r.top < m ? m - r.top : 0;
+    if (dx || dy) b.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
   }
   sayKind(kind) { const l = SAY[kind]; if (l) this.say(pick(l)); }
   quiet() { this.bubble.classList.remove('on'); }
