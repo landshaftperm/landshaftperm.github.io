@@ -1,4 +1,7 @@
-data/*.sqlite*
+data/*
+!data/.htaccess
+!data/config.example.php
 uploads/*
 !uploads/.htaccess
+*.bak
 .DS_Store

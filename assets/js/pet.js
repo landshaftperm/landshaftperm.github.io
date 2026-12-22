@@ -489,7 +489,7 @@ function rateMatches(t) {
   return ids;
 }
 function plantMatches(t) {
-  const P = Site.data().plants || [];
+  const P = (Site.visible('nursery') ? Site.data().plants || [] : []).filter(p => !p.out);
   const tags = Object.entries(TAG_SYN).filter(([, syn]) => has(t, syn)).map(([tag]) => tag);
   return P.map(p => {
     const pt = lc(p.tags || '') + ' ' + lc(p.note || '');
@@ -581,7 +581,7 @@ class Chat {
         await new Promise(r => setTimeout(r, Math.min(1300, 450 + (text || '').length * 7)));
         this.typingOff();
       }
-      this.draw(m, true); this.setQuick(quick);
+      this.draw(m, true); this.setQuick(quick); this.settle(m);
       this.pet.talk = Math.min(24, 6 + (text || '').length / 5);
       if (this.el.hidden && text) this.pet.say('Я ответил вам в чате', 5000, () => this.open());
       this.pending--;
@@ -603,23 +603,31 @@ class Chat {
     if (anim && m.who === 'bot') this.log.scrollTo({ top: Math.min(d.offsetTop - 12, this.log.scrollHeight), behavior: reduced ? 'auto' : 'smooth' });
     else this.scroll();
   }
+  // варианты ответа должны быть видны: докручиваем, но начало длинного сообщения не прячем
+  settle(m) {
+    const d = [...this.log.querySelectorAll('.gp-m')].pop(); if (!d) return;
+    const need = this.log.scrollHeight - this.log.clientHeight, long = (m.cards || []).length > 0 && this.log.scrollHeight - d.offsetTop > this.log.clientHeight;
+    this.log.scrollTo({ top: long ? Math.max(0, d.offsetTop - 12) : need, behavior: reduced ? 'auto' : 'smooth' });
+  }
   redraw() { this.log.innerHTML = ''; this.msgs.forEach(m => this.draw(m)); this.setQuick(this.lastQuick || this.menu()); }
   setQuick(q) {
-    this.lastQuick = q;
+    q = this.allow(q); this.lastQuick = q;
     this.quickEl.innerHTML = (q || []).map(([id, label]) => `<button type="button" data-q="${esc(id)}">${esc(label)}</button>`).join('');
     // быстрые ответы живут в самой ленте, под последним сообщением, и ничего не закрывают
     this.log.appendChild(this.quickEl);
   }
-  menu() { return [['calc', 'Рассчитать стоимость'], ['services', 'Что вы делаете?'], ['plants', 'Подобрать растения'], ['lead', 'Оставить заявку']]; }
+  menu() { return this.allow([['calc', 'Рассчитать стоимость'], ['services', 'Что вы делаете?'], ['plants', 'Подобрать растения'], ['lead', 'Оставить заявку']]); }
+  // не предлагаем то, что выключено в CRM
+  allow(q) { const need = { calc: 'calc', plants: 'nursery', services: 'services', projects: 'projects' }; return (q || []).filter(([id]) => !need[id] || Site.visible(need[id])); }
   card(c) {
     const D = Site.data(), img = p => p ? `<img src="${esc(Site.img(p))}" alt="" loading="lazy">` : '';
     if (c.t === 'service') { const s = D.services.find(x => x.title === c.name); if (!s) return ''; return `<div class="gp-card">${img(s.img)}<div><b>${esc(s.title)}</b><small>${esc(s.text)}</small><button type="button" data-a="order" data-v="${esc(s.title)}">Заказать</button></div></div>`; }
-    if (c.t === 'plant') { const p = D.plants.find(x => x.name === c.name); if (!p) return ''; const inCart = Site.cart().includes(p.name); return `<div class="gp-card">${img(p.img)}<div><b>${esc(p.name)}</b><small>${esc(p.note || p.tags || '')}</small><button type="button" data-a="cart" data-v="${esc(p.name)}" ${inCart ? 'class="on"' : ''}>${inCart ? 'В заказе ✓' : 'В заказ'}</button></div></div>`; }
+    if (c.t === 'plant') { const p = D.plants.find(x => x.name === c.name); if (!p) return ''; const inCart = Site.cart().includes(p.name); return `<div class="gp-card">${img(p.img)}<div><b>${esc(p.name)}</b><small>${esc(p.note || p.tags || '')}. ${esc(Site.plantPrice(p))}</small><button type="button" data-a="cart" data-v="${esc(p.name)}" ${inCart ? 'class="on"' : ''} ${p.out && !inCart ? 'disabled' : ''}>${inCart ? 'Добавлено ✓' : 'В заказ'}</button></div></div>`; }
     if (c.t === 'project') { const p = D.projects.find(x => x.title === c.name); if (!p) return ''; const pr = p.pairs[0] || {}; return `<div class="gp-card">${img(pr.after)}<div><b>${esc(p.title)}</b><small>${esc(p.area || '')}</small><button type="button" data-a="goto" data-v="projects">Посмотреть до и после</button></div></div>`; }
-    if (c.t === 'estimate') return `<div class="gp-est"><b>${c.mid ? '≈ ' + esc(Site.rub(c.mid)) : esc(c.total)}</b><small>${c.mid ? 'Обычно ' + esc(c.total) + '. ' : ''}Участок ${esc(c.area)} сот., ${esc(String(c.state).toLowerCase())}</small><ul>${c.rows.map(r => `<li><span>${esc(r[0])}</span><span>${esc(Site.rub(Math.round(r[1] / 1000) * 1000))}</span></li>`).join('')}</ul><small>Это ориентир по ценам с сайта. Точную стоимость назовём после выезда на участок.</small><button type="button" data-a="lead-est">Получить точную стоимость</button></div>`;
+    if (c.t === 'estimate') return `<div class="gp-est"><b>${c.mid ? '≈ ' + esc(Site.rub(c.mid)) : esc(c.total)}</b><small>${c.mid ? 'Обычно ' + esc(c.total) + '. ' : ''}Участок ${esc(c.area)} сот., ${esc(String(c.state).toLowerCase())}</small><ul>${c.rows.map(r => `<li><span>${esc(r[0])}</span><span>${esc(Site.rub(r[1]))}</span></li>`).join('')}</ul><small>Это ориентир по ценам с сайта. Точную стоимость назовём после выезда на участок.</small><button type="button" data-a="lead-est">Получить точную стоимость</button></div>`;
     if (c.t === 'confirm') return `<div class="gp-confirm" data-id="${c.id}"><b>Проверьте заявку</b><dl><dt>Имя</dt><dd>${esc(c.name || '—')}</dd><dt>Телефон</dt><dd>${esc(c.phone)}</dd>${c.comment ? `<dt>Суть</dt><dd>${esc(c.comment)}</dd>` : ''}</dl>
       ${c.done ? `<p class="ok">${c.done === 'sent' ? 'Отправлено ✓' : 'Отменено'}</p>` : `<button type="button" data-a="send" data-v="${c.id}">Отправить заявку</button><button type="button" class="ghost" data-a="edit" data-v="${c.id}">Исправить</button>
-      <small>Нажимая «Отправить», вы соглашаетесь на обработку персональных данных.</small>`}</div>`;
+      <small>Нажимая «Отправить», вы соглашаетесь на <a href="privacy.html" target="_blank" rel="noopener">обработку персональных данных</a>.</small>`}</div>`;
     if (c.t === 'cartlist') return `<div class="gp-est"><b>В заказе</b><ul>${c.items.map(i => `<li><span>${esc(i)}</span></li>`).join('')}</ul><small>Цену и наличие сорта менеджер сообщит при звонке.</small></div>`;
     return '';
   }
@@ -629,14 +637,14 @@ class Chat {
     if (a === 'cart') {
       const inCart = Site.cart().includes(v);
       inCart ? Site.removeFromCart(v) : Site.addToCart(v);
-      b.classList.toggle('on', !inCart); b.textContent = inCart ? 'В заказ' : 'В заказе ✓';
+      b.classList.toggle('on', !inCart); b.textContent = inCart ? 'В заказ' : 'Добавлено ✓';
       if (!inCart) { this.pet.play('joy', true); this.setQuick([['checkout', 'Оформить заказ'], ['plants', 'Ещё растения']]); }
     }
     if (a === 'order') { this.ctx.service = v; this.me('Хочу заказать: ' + v); this.startLead('service'); }
     if (a === 'goto') { Site.goTo(v); if (innerWidth < 640) this.close(); }
     if (a === 'lead-est') { this.me('Хочу точную стоимость'); this.startLead('calc'); }
     if (a === 'send') this.sendLead(v, b);
-    if (a === 'edit') { this.markConfirm(v, 'cancel'); this.ctx.flow = 'lead'; this.ctx.step = 'name'; this.bot('Хорошо, давайте заново. Как к вам обращаться?', null, []); }
+    if (a === 'edit') { this.markConfirm(v, 'cancel'); this.ctx.flow = 'lead'; this.ctx.phone = ''; this.ctx.step = 'name'; this.bot('Хорошо, давайте заново. Как к вам обращаться?', null, []); }
   }
   me(text) { this.msgs.push({ who: 'me', text }); this.draw(this.msgs[this.msgs.length - 1], true); this.setQuick([]); this.save(); }
   greet() {
@@ -670,7 +678,7 @@ class Chat {
     if (id === 'about') return this.about();
     if (id.startsWith('tag:')) return this.recommendPlants(id.slice(4));
     if (id === 'skip') { if (this.ctx.flow === 'lead' && this.ctx.step === 'comment') return this.leadConfirm(''); }
-    if (id === 'no-name') { if (this.ctx.flow === 'lead') { this.ctx.name = ''; this.ctx.step = 'phone'; return this.bot('Хорошо. Оставьте телефон, и мы перезвоним.', null, []); } }
+    if (id === 'no-name') { if (this.ctx.flow === 'lead') { this.ctx.name = ''; if (this.ctx.phone) { this.ctx.step = 'comment'; return this.leadAskComment(); } this.ctx.step = 'phone'; return this.bot('Хорошо. Оставьте телефон, и мы перезвоним.', null, []); } }
     this.user(label || id, true);
   }
   async user(text, already) {
@@ -695,14 +703,13 @@ class Chat {
     }
     if (this.ai) {
       this.think(true);
-      const r = await API.call('chat', { messages: this.history(), context: { section: this.section, cart: Site.cart() }, catalog: this.catalog() });
+      const r = await API.call('chat', { messages: this.history(), context: { section: this.section, cart: Site.cart() } });
       this.think(false);
       if (r && r.ok && r.answer) return this.fromAI(r.answer);
     }
     this.rules(t, text);
   }
   history() { return this.msgs.slice(-16).map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text || '' })).filter(m => m.content); }
-  catalog() { const D = Site.data(); return { texts: { about_text: D.texts.about_text }, services: D.services, plants: D.plants, projects: D.projects.map(p => ({ title: p.title, area: p.area, text: p.text, hidden: p.hidden })), steps: D.steps, rates: D.rates, contacts: D.contacts }; }
   fromAI(a) {
     const D = Site.data(), cards = [];
     const ok = (list, names) => (names || []).filter(n => list.some(x => (x.title || x.name) === n));
@@ -733,7 +740,7 @@ class Chat {
     if (/(оформ|корзин|купить|заказать растен)/.test(t) && Site.cart().length) return this.checkout();
     if (/(адрес|где вы|контакт|телефон ваш|ваш телефон|как связат|почт|часы работ|позвонить вам)/.test(t)) return this.contacts();
     if (/(перезвон|заявк|свяжитесь|связаться со мной|позвоните мне|запис)/.test(t) || PHONE.test(raw)) {
-      const ph = raw.match(PHONE); if (ph) ctx.phone = ph[1];
+      const ph = raw.match(PHONE); if (ph && API.normPhone(ph[1])) ctx.phone = ph[1];
       return this.startLead(Site.cart().length ? 'nursery' : 'consult');
     }
     if (FAR.test(t)) return this.bot('Мы работаем в Перми и Пермском крае. Про выезд в другой регион лучше спросить напрямую: оставьте телефон, и Юрий или Ольга перезвонят.', null, [['lead', 'Оставить телефон'], ['menu', 'Другой вопрос']]);
@@ -783,7 +790,9 @@ class Chat {
       Site.cart().length ? [['checkout', 'Оформить заказ'], ['plants', 'Другое место']] : [['plants', 'Другое место'], ['menu', 'Другой вопрос']]);
   }
   /* расчёт стоимости по ценам калькулятора */
-  startCalc() { this.ctx.flow = 'calc'; this.ctx.rates = this.ctx.rates || []; this.calcNext(); }
+  startCalc() {
+    if (!Site.visible('calc')) return this.bot('Стоимость называем после разговора: она зависит от участка. Оставьте телефон, и мы всё подскажем.', null, [['lead', 'Оставить телефон'], ['menu', 'Другой вопрос']]);
+    this.ctx.flow = 'calc'; this.ctx.rates = this.ctx.rates || []; this.calcNext(); }
   calcNext() {
     const R = Site.data().rates, c = this.ctx;
     if (!c.area) { c.step = 'area'; return this.bot('Сколько соток участок? Можно написать числом.', null, [['area:6', '6 соток'], ['area:10', '10 соток'], ['area:15', '15 соток'], ['area:30', '30 соток']]); }
@@ -822,10 +831,10 @@ class Chat {
   leadAskComment() { this.bot('Хотите что-то добавить? Например, адрес участка или удобное время для звонка.', null, [['skip', 'Нет, всё']]); }
   leadStep(text) {
     const c = this.ctx;
-    if (c.step === 'name') { c.name = text.replace(/[^\p{L}\s-]/gu, '').trim().slice(0, 60); if (PHONE.test(text)) { c.phone = text.match(PHONE)[1]; c.step = 'comment'; return this.leadAskComment(); } c.step = 'phone'; return this.bot(`Приятно познакомиться${c.name ? ', ' + c.name : ''}! Ваш телефон?`, null, []); }
+    if (c.step === 'name') { c.name = text.replace(/[^\p{L}\s-]/gu, '').trim().slice(0, 60); const m = text.match(PHONE); if (m && API.normPhone(m[1])) c.phone = m[1]; if (c.phone) { c.step = 'comment'; return this.leadAskComment(); } c.step = 'phone'; return this.bot(`Приятно познакомиться${c.name ? ', ' + c.name : ''}! Ваш телефон?`, null, []); }
     if (c.step === 'phone') {
       const m = text.match(PHONE);
-      if (!m || m[1].replace(/\D/g, '').length < 10) return this.bot('Кажется, в номере не хватает цифр. Напишите, пожалуйста, полностью, например +7 912 000-00-00.', null, []);
+      if (!m || !API.normPhone(m[1])) return this.bot('Кажется, в номере не хватает цифр. Напишите, пожалуйста, полностью, например +7 912 000-00-00.', null, []);
       c.phone = m[1]; c.step = 'comment'; return this.leadAskComment();
     }
     if (c.step === 'comment') return this.leadConfirm(text);
@@ -835,15 +844,16 @@ class Chat {
     const c = this.ctx, cart = Site.cart();
     if (cart.length && c.kind !== 'nursery' && /(оформ|корзин)/.test(lc(extra))) c.kind = 'nursery';
     const parts = [];
-    if (c.kind === 'nursery' && cart.length) parts.push('Растения: ' + cart.join(', '));
+    if (c.kind === 'nursery' && cart.length) parts.push('Растения: ' + Site.cartLines().map(x => x.name + (x.qty > 1 ? ' × ' + x.qty : '')).join(', '));
     if (c.service) parts.push('Услуга: ' + c.service);
     if (c.est && c.est.total) parts.push(`Расчёт: ${c.est.total} (${c.est.area} сот.: ${c.est.items.join(', ')})`);
     else if (c.area) parts.push(`Участок ${c.area} сот.`);
     if (c.region) parts.push('Место: ' + c.region);
     if (c.budget) parts.push('Бюджет: ' + Site.rub(c.budget));
-    if (extra) parts.push(extra.slice(0, 300));
+    if (c.wishes) parts.push('Пожелания: ' + c.wishes);
+    if (extra && !(c.wishes || '').includes(extra.slice(0, 200))) parts.push(extra.slice(0, 300));
     const id = 'L' + Date.now();
-    c.pending = { id, name: c.name || '', phone: c.phone, comment: parts.join('. '), kind: c.kind };
+    c.pending = { id, uid: id + '-' + Math.random().toString(36).slice(2, 10), name: c.name || '', phone: c.phone, comment: parts.join('. '), kind: c.kind };
     c.step = 'confirm';
     this.bot('Всё верно? Нажмите «Отправить», и заявка уйдёт менеджеру.', [{ t: 'confirm', id, name: c.name, phone: c.phone, comment: parts.join('. ') }], []);
   }
@@ -859,15 +869,20 @@ class Chat {
     btn.disabled = true; this.think(true);
     const cart = Site.cart(), nursery = p.kind === 'nursery' && cart.length;
     const r = await Site.sendLead({
-      name: p.name, phone: p.phone, message: p.comment, type: nursery ? 'nursery' : 'chat',
+      uid: p.uid, name: p.name, phone: p.phone, message: p.comment, type: nursery ? 'nursery' : 'chat',
       label: nursery ? 'Питомник (через чат с Фёдором)' : 'Чат с помощником ' + this.cfg.name,
-      payload: Object.assign({ via: 'chat', area: c.area || 0, region: c.region || '', budget: c.budget || 0 }, nursery ? { items: cart } : {}, c.est ? { total: c.est.total, sum: c.est.sum, items: c.est.items } : {})
+      payload: (() => {
+        const e = c.est, n = nursery ? Site.nurseryPayload() : null, pl = { via: 'chat', area: c.area || 0, region: c.region || '', budget: c.budget || 0, wishes: c.wishes || '' };
+        if (e) Object.assign(pl, { area: e.area, state: e.state, stateId: e.stateId, per: e.per, fixed: e.fixed, works: e.works, total: e.total, sum: e.sum, lines: e.lines });
+        if (n) Object.assign(pl, { plants: n.plants, lines: (pl.lines || []).concat(n.lines) });
+        return pl;
+      })()
     });
     this.think(false);
     if (!r.ok) { btn.disabled = false; return this.bot((r.error || 'Не получилось отправить.') + ' Можно позвонить: ' + (Site.data().contacts.phone1 || ''), null, []); }
     this.markConfirm(id, 'sent');
-    c.flow = ''; c.step = ''; c.pending = null; c.est = null; c.service = '';
-    this.bot((this.cfg.hints.success || 'Заявка принята!') + ' Если вспомните что-то ещё, пишите сюда.', null, [['menu', 'Ещё вопрос']]);
+    c.flow = ''; c.step = ''; c.pending = null; c.est = null; c.service = ''; c.wishes = ''; c.rates = [];
+    this.bot((this.cfg.hints.success || 'Заявка принята!') + (r.id ? ` Её номер ${r.id}.` : '') + ' Если вспомните что-то ещё, пишите сюда.', null, [['menu', 'Ещё вопрос']]);
   }
   checkout() {
     const cart = Site.cart();
@@ -880,8 +895,9 @@ class Chat {
 /* ================= Сборка: подсказки по разделам и связь с сайтом ================= */
 async function init() {
   if (!window.Site || !window.API) return;
-  const r = await API.call('settings');
-  const st = (r && r.settings) || {};
+  // настройки уже загрузил сайт
+  if (!Site.settings) await new Promise(res => document.addEventListener('site:ready', res, { once: true }));
+  const st = Site.settings || {};
   const cfg = Object.assign({}, DEFAULT, st.pet || {});
   cfg.colors = Object.assign({}, DEFAULT.colors, (st.pet || {}).colors);
   cfg.hints = Object.assign({}, DEFAULT.hints, (st.pet || {}).hints);
@@ -895,6 +911,8 @@ async function init() {
   pet.onMove = () => chat.position();
   pet.onHide = () => chat.close();
   addEventListener('resize', () => chat.position());
+  // пока страницу листают, Фёдор не перехватывает нажатия
+  let st0; addEventListener('scroll', () => { pet.root.classList.add('pass'); clearTimeout(st0); st0 = setTimeout(() => pet.root.classList.remove('pass'), 260); }, { passive: true });
   window.GardenPet = { pet, chat, open: s => { if (pet.hidden) pet.show(); chat.open(s); }, celebrate: () => pet.celebrate() };
 
   // Какой раздел сейчас на экране

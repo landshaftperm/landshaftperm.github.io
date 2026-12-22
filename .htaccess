@@ -1,5 +1,27 @@
 Options -Indexes
 AddDefaultCharset utf-8
-<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm)$">
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|bak|before-v3|md)$">
+<IfModule mod_authz_core.c>
 Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Deny from all
+</IfModule>
 </FilesMatch>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 30 days"
+ExpiresByType image/png "access plus 30 days"
+ExpiresByType image/webp "access plus 30 days"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+# Адреса старого сайта ведут на новые страницы: ссылки из поиска не пропадут
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(o-nas|sady-nad-kamoj)/?$ about.html [R=301,L]
+RewriteRule ^kontakty/?$ contacts.html [R=301,L]
+RewriteRule ^(pitomnik|galereya/pitomnik|uslugi/pitomnik1)(/.*)?$ nursery.html [R=301,L]
+RewriteRule ^galereya(/.*)?$ projects.html [R=301,L]
+RewriteRule ^(uslugi|stati)(/.*)?$ services.html [R=301,L]
+</IfModule>

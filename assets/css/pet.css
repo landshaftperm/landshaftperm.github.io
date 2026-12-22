@@ -76,3 +76,7 @@ body.has-cart .gp-tab{bottom:80px}
 .gp-chat.busy .gp-form button,.gp-chat.busy .gp-quick button{opacity:.5}
 .gp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.gp-bubble{transition:none}.gp-m.new,.gp-m.bot.new p,.gp-quick button{animation:none}}
+.gp.pass,.gp.pass *{pointer-events:none!important}
+@media (hover:none){.gp-hide{width:32px;height:32px;top:-10px;right:-10px;opacity:.75}}
+.gp-confirm a{color:#5b2fd6}
+.gp-card button:disabled{opacity:.5;cursor:default}
