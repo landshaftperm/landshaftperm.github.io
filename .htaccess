@@ -1,6 +1,6 @@
 Options -Indexes
 AddDefaultCharset utf-8
-<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|bak|before-v3|md)$">
+<FilesMatch "(\.(sqlite|sqlite-wal|sqlite-shm|bak|before-v3|md)|^(?!robots).*\.txt)$">
 <IfModule mod_authz_core.c>
 Require all denied
 </IfModule>
