@@ -522,7 +522,7 @@ function contentBase() {
   if (S.rates) c.rates = clone(S.rates);
   if (S.contacts) Object.assign(c.contacts, S.contacts);
   if (S.content) Object.keys(S.content).forEach(k => { if (S.content[k] != null) c[k] = k === 'texts' || k === 'show' ? Object.assign(c[k], clone(S.content[k])) : clone(S.content[k]); });
-  return c;
+  return window.SITE_FILL ? window.SITE_FILL(c) : c;
 }
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 const getP = path => path.split('.').reduce((o, k) => o == null ? o : o[k], C);
@@ -587,8 +587,8 @@ function cTabHtml() {
     </section>`).join('')}
     ${addBtn('projects', { id: 'p' + Date.now(), title: 'Новый проект', area: '', years: '', text: '', pairs: [{ before: '', after: '', label: 'Участок', b: 'Было', a: 'Стало' }], steps: [] }, 'Проект')}`;
   if (cTab === 'services') return `<div class="cols">${C.services.map((x, i) => `<section class="card form item">${itemBar('services', i, C.services.length, x.title || 'Услуга')}
-    ${fImg(`services.${i}.img`, 'Фото')}${fText(`services.${i}.title`, 'Название')}${fText(`services.${i}.text`, 'Описание', 3)}</section>`).join('')}</div>
-    ${addBtn('services', { title: 'Новая услуга', img: '', text: '' }, 'Услуга')}`;
+    ${fImg(`services.${i}.img`, 'Фото')}${fText(`services.${i}.title`, 'Название')}${fText(`services.${i}.text`, 'Коротко, на карточке', 3)}${fText(`services.${i}.more`, 'Подробно, в окне «Подробнее» (абзацы через пустую строку)', 6)}${photos(`services.${i}.photos`, 'Фото работ в окне «Подробнее»')}</section>`).join('')}</div>
+    ${addBtn('services', { title: 'Новая услуга', img: '', text: '', more: '', photos: [] }, 'Услуга')}`;
   if (cTab === 'steps') return `<div class="cols">${C.steps.map((x, i) => `<section class="card form item">${itemBar('steps', i, C.steps.length, (i + 1) + '. ' + (x.title || ''))}
     ${fText(`steps.${i}.title`, 'Название')}${fText(`steps.${i}.text`, 'Описание', 2)}</section>`).join('')}</div>${addBtn('steps', { title: '', text: '' }, 'Этап')}`;
   if (cTab === 'gallery') return `${C.gallery.map((g, i) => `<section class="card form item">${itemBar('gallery', i, C.gallery.length, g.name || 'Раздел')}
@@ -596,8 +596,8 @@ function cTabHtml() {
     ${addBtn('gallery', { name: 'Новый раздел', photos: [] }, 'Раздел галереи')}`;
   if (cTab === 'plants') return `<p class="small">Цена видна на сайте и попадает в заказ. Если поставить 0, на сайте будет «Цена по запросу». Метки помогают Фёдору подбирать растения: например «тень, неприхотливые, аромат».</p>
     <div class="cols">${C.plants.map((x, i) => `<section class="card form item">${itemBar('plants', i, C.plants.length, x.name || 'Растение')}
-    ${fImg(`plants.${i}.img`, 'Фото')}${fText(`plants.${i}.name`, 'Название')}<div class="grid2">${fNum(`plants.${i}.price`, 'Цена за штуку, ₽ (0 — по запросу)')}<div class="fld">Наличие${fCheck(`plants.${i}.out`, 'Есть в продаже', true)}</div></div>${fText(`plants.${i}.note`, 'Короткая подпись')}${fText(`plants.${i}.tags`, 'Метки для подбора')}</section>`).join('')}</div>
-    ${addBtn('plants', { name: 'Новое растение', img: '', note: '', tags: '' }, 'Растение')}`;
+    ${fImg(`plants.${i}.img`, 'Фото')}${fText(`plants.${i}.name`, 'Название')}<div class="grid2">${fNum(`plants.${i}.price`, 'Цена за штуку, ₽ (0 — по запросу)')}<div class="fld">Наличие${fCheck(`plants.${i}.out`, 'Есть в продаже', true)}</div></div>${fText(`plants.${i}.note`, 'Короткая подпись')}${fText(`plants.${i}.tags`, 'Метки для подбора')}${fText(`plants.${i}.more`, 'Подробно, в окне растения', 3)}${photos(`plants.${i}.photos`, 'Фото сортов')}</section>`).join('')}</div>
+    ${addBtn('plants', { name: 'Новое растение', img: '', note: '', tags: '', photos: [] }, 'Растение')}`;
   if (cTab === 'team') return `<div class="cols">${C.team.map((x, i) => `<section class="card form item">${itemBar('team', i, C.team.length, x.name || 'Человек')}
     ${fImg(`team.${i}.img`, 'Фото')}${fText(`team.${i}.name`, 'Имя')}${fText(`team.${i}.role`, 'Чем занимается')}</section>`).join('')}</div>
     ${addBtn('team', { name: '', role: '', img: '' }, 'Человек')}`;
@@ -649,7 +649,7 @@ function rLanding() {
       for (const file of files) {
         const r = await uploadImage(file);
         if (!r.ok) { toast(r.error || 'Не удалось загрузить'); return; }
-        if (b.dataset.upmany) getP(b.dataset.upmany).push(r.path); else setP(b.dataset.up, r.path);
+        if (b.dataset.upmany) { if (!Array.isArray(getP(b.dataset.upmany))) setP(b.dataset.upmany, []); getP(b.dataset.upmany).push(r.path); } else setP(b.dataset.up, r.path);
       }
       mark(); const y = scrollY; rLanding(); scrollTo(0, y); toast('Фото загружено');
     };

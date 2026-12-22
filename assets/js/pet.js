@@ -182,7 +182,7 @@ class Pet {
     this.a = 'idle'; this.f = 0; this.t = 0; this.acc = 0; this.len = 0;
     this.gx = 0; this.gy = 0; this.blink = 0; this.nextBlink = 20; this.mood = ''; this.talk = 0;
     this.fx = []; this.last = performance.now(); this.lastTouch = performance.now(); this.lastActive = performance.now();
-    this.nextIdle = 60 + Math.random() * 60; this.nextWalk = 90 + Math.random() * 80; this.nextLine = 500 + Math.random() * 400;
+    this.nextIdle = 60 + Math.random() * 60; this.nextWalk = 55 + Math.random() * 30; this.nextLine = 45 + Math.random() * 20;
     this.hover = false; this.petMoves = []; this.dir = 1; this.walkTo = null;
     this.build(); this.bind();
     requestAnimationFrame(t => this.frame(t));
@@ -207,13 +207,17 @@ class Pet {
     const st = store.get(LS, {});
     // при каждом заходе на страницу Фёдор появляется справа внизу, не у самого края
     this.pos = this.homePos();
-    this.place(true);
+    // заходит в кадр справа, чтобы его заметили
+    if (!reduced && !st.hidden) { const home = this.pos.x; this.pos.x = innerWidth + 8; this.walkTo = home; this.a = 'walk'; this.fast = true; this.arrive = 'wave'; }
+    this.place(!this.walkTo);
     if (st.hidden) this.hide(true);
   }
-  homePos() { const mob = innerWidth < 640; return { x: innerWidth - this.w - (mob ? 12 : 44), y: innerHeight - this.h - (mob ? 78 : 56) }; }
+  homePos() { const mob = innerWidth < 640; return { x: innerWidth - this.w - (mob ? 20 : Math.max(60, innerWidth * .12)), y: innerHeight - this.h - (mob ? 90 : Math.max(64, innerHeight * .1)) }; }
+  // где Фёдор прохаживается: правая часть экрана, ближе к центру
+  zone() { const mob = innerWidth < 640, R = innerWidth - this.w - (mob ? 12 : 40); return [Math.min(R, mob ? innerWidth * .3 : innerWidth * .55), R]; }
   clamp() {
     const m = innerWidth < 640 ? 6 : 16;
-    this.pos.x = Math.max(m, Math.min(innerWidth - this.w - m, this.pos.x));
+    if (!this.fast) this.pos.x = Math.max(m, Math.min(innerWidth - this.w - m, this.pos.x));
     this.pos.y = Math.max(90, Math.min(innerHeight - this.h - m, this.pos.y)); // сверху место под облачко
   }
   place(save) {
@@ -367,27 +371,28 @@ class Pet {
     if (this.blink > 0) this.blink--;
     const now = performance.now(), busy = this.chatOpen || this.drag || this.hidden;
     // засыпает, если долго никто ничего не делает
-    if (this.a === 'idle' && !busy && now - this.lastActive > 45000 && now - this.lastTouch > 45000) this.sleep();
+    if (this.a === 'idle' && !busy && now - this.lastActive > 150000 && now - this.lastTouch > 150000) this.sleep();
     if (this.a === 'sleep' && this.t % 14 === 0) this.emit('z', 32, 8, .25, -.35);
     // случайные занятия
     if (this.a === 'idle' && !this.drag && --this.nextIdle <= 0) { this.play(pick(IDLE), Math.random() < .6 || this.chatOpen); this.nextIdle = 70 + Math.random() * 80; }
-    if (this.a === 'idle' && !busy && !reduced && --this.nextWalk <= 0) {
-      this.nextWalk = 110 + Math.random() * 120;
-      const d = (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 60);
-      const tx = Math.max(6, Math.min(innerWidth - this.w - 6, this.pos.x + d));
-      if (Math.abs(tx - this.pos.x) > 12) { this.walkTo = tx; this.a = 'walk'; this.f = 0; this.len = 9999; }
+    if (!busy && this.a !== 'sleep' && this.nextWalk > 0) this.nextWalk--;
+    if (this.a === 'idle' && !busy && !reduced && this.nextWalk <= 0) {
+      // каждые 8–14 секунд проходит по своей зоне и иногда машет
+      this.nextWalk = 65 + Math.random() * 50;
+      const [L, R] = this.zone(), M = (L + R) / 2, tx = this.pos.x > M ? L + Math.random() * (M - L) : M + Math.random() * (R - M); // в другую половину зоны
+      if (Math.abs(tx - this.pos.x) > 40) { this.walkTo = tx; this.a = 'walk'; this.f = 0; this.len = 9999; this.arrive = Math.random() < .5 ? 'wave' : ''; }
     }
     if (this.a === 'idle' && !busy && --this.nextLine <= 0) {
-      this.nextLine = 700 + Math.random() * 600;
+      this.nextLine = 420 + Math.random() * 300;
       if (!this.mute && (this.cfg.lines || []).length) this.say(pick(this.cfg.lines));
     }
     if (this.a === 'walk') {
       if (this.walkTo == null) { this.a = 'idle'; }
       else {
         const d = this.walkTo - this.pos.x; this.dir = Math.sign(d) || 1;
-        this.pos.x += Math.sign(d) * Math.min(Math.abs(d), this.w / 22);
+        this.pos.x += Math.sign(d) * Math.min(Math.abs(d), this.w / (this.fast ? 12 : 20));
         this.place(false);
-        if (Math.abs(d) < 1) { this.walkTo = null; this.a = 'idle'; this.place(true); }
+        if (Math.abs(d) < 1) { this.walkTo = null; this.a = 'idle'; this.fast = false; this.place(true); if (this.arrive) { const a = this.arrive; this.arrive = ''; this.dir = -1; this.play(a, true); } }
       }
     }
     if (this.a === 'look') this.gx = [0, -1, -1, -1, 0, 1, 1, 1, 0, 0, -1, 0, 1, 0, 0, 0][this.f] || 0;

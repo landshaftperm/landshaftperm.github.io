@@ -144,13 +144,51 @@ function initBA(el) {
 
 /* ---------- услуги ---------- */
 function renderServices() {
-  html('#svc', lim('#svc', S.services || []).map(s => `
-  <article class="svc">
-    ${s.img ? `<img src="${esc(IMG(s.img))}" alt="${esc(s.title)}" loading="lazy">` : ''}
+  html('#svc', lim('#svc', S.services || []).map((s, i) => { const n = (s.photos || []).length; return `
+  <article class="svc" data-svc="${i}" tabindex="0" role="button" aria-label="Подробнее: ${esc(s.title)}">
+    ${s.img ? `<div class="svc-ph"><img src="${esc(IMG(s.img))}" alt="${esc(s.title)}" loading="lazy">${n ? `<span class="svc-n">${n} фото</span>` : ''}</div>` : ''}
     <div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-    <button class="btn sm line" data-lead="service" data-label="Услуга: ${esc(s.title)}">Заказать</button></div>
-  </article>`).join(''));
+    <span class="svc-act"><button class="btn sm line" data-lead="service" data-label="Услуга: ${esc(s.title)}">Заказать</button><span class="svc-more">Подробнее →</span></span></div>
+  </article>`; }).join(''));
 }
+on('#svc', 'click', e => { if (e.target.closest('[data-lead]')) return; const c = e.target.closest('[data-svc]'); if (c) openService(+c.dataset.svc); });
+on('#svc', 'keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-svc]')) { e.preventDefault(); openService(+e.target.dataset.svc); } });
+
+/* ---------- окно «подробнее»: услуга или растение ---------- */
+const info = $('#info'); let infoPh = [];
+const paras = t => String(t || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
+function openInfo({ title, sub, img, text, more, photos, caps, acts }) {
+  const ph = (photos && photos.length ? photos : img ? [img] : []).map(f => [f, (caps && caps[f]) || title]);
+  infoPh = ph;
+  $('#infoIn').innerHTML = `
+    ${img ? `<img class="info-hero" src="${esc(IMG(img))}" alt="">` : ''}
+    <div class="info-body"><h2 id="iTitle">${esc(title)}</h2>${sub ? `<p class="info-sub">${esc(sub)}</p>` : ''}
+    <div class="info-txt">${paras(more || text)}</div>
+    <div class="info-acts">${acts}</div>
+    ${ph.length > 1 || (ph.length && !img) ? `<h3>${caps ? 'Сорта и фото' : 'Наши работы'} <small>${ph.length}</small></h3>
+    <div class="info-grid">${ph.map((p, i) => `<button type="button" data-ph="${i}" aria-label="${esc(p[1])}, фото ${i + 1}"><img src="${esc(IMG(p[0]))}" alt="" loading="lazy">${caps && caps[p[0]] ? `<span>${esc(caps[p[0]])}</span>` : ''}</button>`).join('')}</div>` : ''}</div>`;
+  info.showModal(); info.scrollTop = 0; $('#infoIn').scrollTop = 0;
+  emit('site:modal', { open: true, type: 'info' });
+}
+info.addEventListener('click', e => {
+  if (e.target === info || e.target.closest('[data-close]')) return info.close();
+  const b = e.target.closest('[data-ph]'); if (b) return openLb(infoPh, +b.dataset.ph);
+  if (e.target.closest('a[href*="#calc"]')) info.close();
+});
+info.addEventListener('close', () => emit('site:modal', { open: false }));
+function openService(i) {
+  const s = (S.services || [])[i]; if (!s) return;
+  const calc = document.getElementById('calc') ? '#calc' : 'services.html#calc';
+  openInfo({ title: s.title, img: s.img, text: s.text, more: s.more, photos: s.photos,
+    acts: `<button class="btn" data-lead="service" data-label="Услуга: ${esc(s.title)}">Заказать</button>${visible('calc') ? `<a class="btn line" href="${calc}">Рассчитать стоимость</a>` : ''}` });
+}
+function openPlant(name) {
+  const p = (S.plants || []).find(x => x.name === name); if (!p) return;
+  const inCart = cart.has(p.name);
+  openInfo({ title: p.name, sub: [p.note, plantPrice(p)].filter(Boolean).join(' · '), img: p.img, text: p.more || (p.tags ? 'Подойдут: ' + p.tags + '.' : ''), photos: p.photos, caps: p.caps || {},
+    acts: `<button class="btn" data-plant-add="${esc(p.name)}" ${p.out && !inCart ? 'disabled' : ''}>${inCart ? 'Добавлено в заказ ✓' : 'Добавить в заказ'}</button>` });
+}
+on('#info', 'click', e => { const b = e.target.closest('[data-plant-add]'); if (!b) return; const n = b.dataset.plantAdd; toggleCart(n, true); b.textContent = 'Добавлено в заказ ✓'; });
 
 /* ---------- галерея ---------- */
 let gCat = 0;
@@ -175,8 +213,8 @@ const plantPrice = p => p.out ? 'Нет в наличии' : +p.price ? rub(p.pr
 let cartGone = [];
 function renderPlants() {
   html('#plants', lim('#plants', S.plants || []).map(p => { const inCart = cart.has(p.name); return `
-  <div class="plant${inCart ? ' on' : ''}" data-name="${esc(p.name)}">${p.img ? `<img src="${esc(IMG(p.img))}" alt="${esc(p.name)}" loading="lazy">` : ''}
-  <div><b>${esc(p.name)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}<span class="pr">${esc(plantPrice(p))}</span><button type="button" aria-pressed="${inCart}" aria-label="${inCart ? 'Убрать из заказа' : 'Добавить в заказ'}: ${esc(p.name)}" ${p.out && !inCart ? 'disabled' : ''}>${inCart ? 'Добавлено ✓' : 'В заказ'}</button></div></div>`; }).join(''));
+  <div class="plant${inCart ? ' on' : ''}" data-name="${esc(p.name)}">${p.img ? `<a class="pl-ph" href="#" data-pinfo aria-label="Подробнее: ${esc(p.name)}"><img src="${esc(IMG(p.img))}" alt="${esc(p.name)}" loading="lazy">${(p.photos || []).length > 1 ? `<span class="svc-n">${p.photos.length} фото</span>` : ''}</a>` : ''}
+  <div><b><a href="#" data-pinfo>${esc(p.name)}</a></b>${p.note ? `<small>${esc(p.note)}</small>` : ''}<span class="pr">${esc(plantPrice(p))}</span><button type="button" aria-pressed="${inCart}" aria-label="${inCart ? 'Убрать из заказа' : 'Добавить в заказ'}: ${esc(p.name)}" ${p.out && !inCart ? 'disabled' : ''}>${inCart ? 'Добавлено ✓' : 'В заказ'}</button></div></div>`; }).join(''));
 }
 function setQty(name, qty) {
   qty = Math.min(999, Math.floor(+qty || 0));
@@ -184,7 +222,7 @@ function setQty(name, qty) {
   renderPlants(); renderCart(); emit('site:cart', { items: [...cart.keys()] });
 }
 const toggleCart = (name, on) => { if (on === undefined) on = !cart.has(name); if (on !== cart.has(name)) setQty(name, on ? 1 : 0); };
-on('#plants', 'click', e => { const b = e.target.closest('button'); if (b) { const n = b.closest('.plant').dataset.name; toggleCart(n); document.querySelector(`.plant[data-name="${CSS.escape(n)}"] button`)?.focus({ preventScroll: true }); } });
+on('#plants', 'click', e => { const a = e.target.closest('[data-pinfo]'); if (a) { e.preventDefault(); return openPlant(a.closest('.plant').dataset.name); } const b = e.target.closest('button'); if (b) { const n = b.closest('.plant').dataset.name; toggleCart(n); document.querySelector(`.plant[data-name="${CSS.escape(n)}"] button`)?.focus({ preventScroll: true }); } });
 // растение убрали или переименовали в CRM: узнаём об этом только после загрузки настоящего каталога
 function checkCart() {
   const ok = new Set((visible('nursery') ? S.plants : []).filter(p => !p.out).map(p => p.name));
@@ -271,6 +309,7 @@ function openLead(type, label, payload) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lead]');
   if (!b) return;
+  if (info.open) info.close();
   if (b.closest('#menu')) { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); }
   openLead(b.dataset.lead, b.dataset.label || '');
 });
@@ -389,7 +428,7 @@ function applySettings(st) {
   if (st.contacts) S.contacts = Object.assign({}, S.contacts, st.contacts);
   // полное содержимое из CRM → Лендинг
   const C = st.content;
-  if (C && typeof C === 'object') Object.keys(C).forEach(k => { if (C[k] != null) S[k] = k === 'texts' || k === 'show' ? Object.assign({}, S[k], C[k]) : C[k]; });
+  if (C && typeof C === 'object') { Object.keys(C).forEach(k => { if (C[k] != null) S[k] = k === 'texts' || k === 'show' ? Object.assign({}, S[k], C[k]) : C[k]; }); window.SITE_FILL(S); }
 }
 // прошлое содержимое держим в браузере, чтобы при открытии не мелькали старые тексты
 const CACHE = 'lp_site_cache';
