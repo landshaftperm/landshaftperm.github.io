@@ -71,7 +71,7 @@ const openTasks = f => db.tasks.filter(t => !t.done_at && (!t.lead_id || leadOf(
 const nextTask = l => openTasks(t => t.lead_id == l.id)[0];
 
 async function boot() {
-  $('#demo').hidden = !demo;
+  $('#demo').hidden = !demo; if (demo) $$('a[target=_blank][href="../index.html"]').forEach(x => x.removeAttribute('target')); if (demo && !API.durable()) $('#demo').textContent = 'Демо: этот браузер не даёт сохранять данные надолго. Изменения видны, пока открыта эта вкладка: и в CRM, и на страницах сайта. После перезагрузки вкладки всё вернётся к примеру.';
   const me = await API.call('me');
   if (!me.ok) { $('#app').hidden = false; $('#view').innerHTML = `<p class="empty">${esc(me.error || 'Сервер не отвечает')}. <button class="btn sm" onclick="location.reload()">Обновить</button></p>`; return; }
   if (me.authed) return start();
@@ -622,7 +622,7 @@ function rLanding() {
   $('#view').innerHTML = `<div class="ctabs" role="tablist">${TABS.map(([k, n]) => `<button role="tab" aria-selected="${k === cTab}" data-tab="${k}">${n}</button>`).join('')}</div>
     <div id="ced" class="form">${cTabHtml()}</div>
     <div class="savebar"><button class="btn" id="cSave">Сохранить сайт</button><span class="small" id="cDirty">${dirty ? 'Есть несохранённые изменения' : ''}</span><span class="grow"></span>
-      <a href="../index.html" target="_blank" rel="noopener">Посмотреть сайт ↗</a><button type="button" class="btn line sm" id="cReset">Вернуть исходное</button></div>
+      <a href="../index.html" ${demo ? "" : `target="_blank" rel="noopener"`}>Посмотреть сайт ↗</a><button type="button" class="btn line sm" id="cReset">Вернуть исходное</button></div>
     <input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden>`;
   const v = $('#view');
   v.querySelector('.ctabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { cTab = b.dataset.tab; rLanding(); } };
@@ -729,7 +729,7 @@ function rPet() {
       <p class="small">Дальше Фёдор отвечает по готовым сценариям: так счёт за модель не вырастет неожиданно. Телефоны посетителей модель не видит.</p>
       <p class="small">Важно: сервис должен быть доступен с вашего хостинга. Если хостинг в России, а Claude оттуда недоступен, выберите сервис с OpenAI-совместимым API.</p>
     </section></div>
-    <div class="savebar"><button class="btn" id="pSave">Сохранить</button><a href="../index.html" target="_blank" rel="noopener">Посмотреть на сайте ↗</a></div>`;
+    <div class="savebar"><button class="btn" id="pSave">Сохранить</button><a href="../index.html" ${demo ? "" : `target="_blank" rel="noopener"`}>Посмотреть на сайте ↗</a></div>`;
   $('#aProv').onchange = () => { $('#aBaseRow').hidden = $('#aProv').value !== 'openai'; };
   $('#pSave').onclick = async () => {
     const hints = {}; $$('[data-hint]').forEach(i => hints[i.dataset.hint] = i.value.trim());

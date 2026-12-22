@@ -17,9 +17,18 @@ window.API = (() => {
   const bad = (error, more) => Object.assign({ ok: false, error }, more);
   const PHONE_ERR = 'Проверьте номер: нужно 10 цифр после +7';
 
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  // Демо хранит данные в localStorage. Где он закрыт или переполнен (например, в окне просмотра Claude),
+  // копия живёт в window.name: она переживает переходы между страницами сайта и CRM в этой вкладке.
+  const NP = 'lpdemo:'; let mem = null, durable = true;
+  const fromName = () => { try { const n = window.name || ''; return n.startsWith(NP) ? JSON.parse(n.slice(NP.length)) : null; } catch (e) { return null; } };
+  const read = () => { let a = null; try { a = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} return [a, fromName(), mem].filter(Boolean).sort((x, y) => (y._t || 0) - (x._t || 0))[0] || {}; };
   const load = () => upgrade(read());
-  const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } };
+  const save = d => {
+    d._t = Date.now(); mem = d; const s = JSON.stringify(d); let ok = false;
+    try { localStorage.setItem(KEY, s); ok = true; durable = true; } catch (e) { durable = false; }
+    try { window.name = NP + s; ok = true; } catch (e) {}
+    return ok;
+  };
   const FULL = bad('В браузере закончилось место для демо. На хостинге такого ограничения нет');
 
   function clientFor(d, name, phone, email, address) {
@@ -178,5 +187,5 @@ window.API = (() => {
       await new Promise(r => setTimeout(r, 700 * (i + 1)));
     }
   }
-  return { call, demo: DEMO, isDemo: async () => DEMO, base: BASE, normPhone: norm };
+  return { call, demo: DEMO, isDemo: async () => DEMO, base: BASE, normPhone: norm, durable: () => { if (DEMO && !mem) save(load()); return durable; } };
 })();
