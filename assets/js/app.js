@@ -379,6 +379,7 @@ function renderContacts() {
     if (!a.hasAttribute('data-keep')) a.textContent = v;
     if (k.startsWith('phone')) a.href = 'tel:' + v.replace(/[^\d+]/g, '');
     if (k === 'email') a.href = 'mailto:' + v;
+    if (k === 'vk' || k === 'max') { if (/^https:\/\//.test(v)) a.href = v; else a.hidden = true; }
     if (k === 'address') a.href = 'https://yandex.ru/maps/?text=' + encodeURIComponent(v);
   });
   document.querySelectorAll('.cont li').forEach(li => { const L = li.querySelectorAll('[data-c]'); if (L.length) li.hidden = [...L].every(a => a.hidden); });
