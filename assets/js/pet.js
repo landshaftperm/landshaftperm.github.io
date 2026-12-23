@@ -629,7 +629,7 @@ class Chat {
     if (c.t === 'service') { const s = D.services.find(x => x.title === c.name); if (!s) return ''; return `<div class="gp-card">${img(s.img)}<div><b>${esc(s.title)}</b><small>${esc(s.text)}</small><button type="button" data-a="order" data-v="${esc(s.title)}">Заказать</button></div></div>`; }
     if (c.t === 'plant') { const p = D.plants.find(x => x.name === c.name); if (!p) return ''; const inCart = Site.cart().includes(p.name); return `<div class="gp-card">${img(p.img)}<div><b>${esc(p.name)}</b><small>${esc(p.note || p.tags || '')}. ${esc(Site.plantPrice(p))}</small><button type="button" data-a="cart" data-v="${esc(p.name)}" ${inCart ? 'class="on"' : ''} ${p.out && !inCart ? 'disabled' : ''}>${inCart ? 'Добавлено ✓' : 'В заказ'}</button></div></div>`; }
     if (c.t === 'project') { const p = D.projects.find(x => x.title === c.name); if (!p) return ''; const pr = p.pairs[0] || {}; return `<div class="gp-card">${img(pr.after)}<div><b>${esc(p.title)}</b><small>${esc(p.area || '')}</small><button type="button" data-a="goto" data-v="projects">Посмотреть до и после</button></div></div>`; }
-    if (c.t === 'estimate') return `<div class="gp-est"><b>${c.mid ? '≈ ' + esc(Site.rub(c.mid)) : esc(c.total)}</b><small>${c.mid ? 'Обычно ' + esc(c.total) + '. ' : ''}Участок ${esc(c.area)} сот., ${esc(String(c.state).toLowerCase())}</small><ul>${c.rows.map(r => `<li><span>${esc(r[0])}</span><span>${esc(Site.rub(r[1]))}</span></li>`).join('')}</ul><small>Это ориентир по ценам с сайта. Точную стоимость назовём после выезда на участок.</small><button type="button" data-a="lead-est">Получить точную стоимость</button></div>`;
+    if (c.t === 'estimate') return `<div class="gp-est"><b>${c.mid ? '≈ ' + esc(Site.rub(c.mid)) : esc(c.total)}</b><small>${c.mid ? 'Обычно ' + esc(c.total) + '. ' : ''}${(c.per || []).length ? `Участок ${esc(c.area)} сот., ${esc(String(c.state).toLowerCase())}` : ''}</small><ul>${c.rows.map(r => `<li><span>${esc(r[0])}</span><span>${esc(Site.rub(r[1]))}</span></li>`).join('')}</ul><small>Это ориентир по ценам с сайта. Точную стоимость назовём после выезда на участок.</small><button type="button" data-a="lead-est">Получить точную стоимость</button></div>`;
     if (c.t === 'confirm') return `<div class="gp-confirm" data-id="${c.id}"><b>Проверьте заявку</b><dl><dt>Имя</dt><dd>${esc(c.name || '—')}</dd><dt>Телефон</dt><dd>${esc(c.phone)}</dd>${c.comment ? `<dt>Суть</dt><dd>${esc(c.comment)}</dd>` : ''}</dl>
       ${c.done ? `<p class="ok">${c.done === 'sent' ? 'Отправлено ✓' : 'Отменено'}</p>` : `<button type="button" data-a="send" data-v="${c.id}">Отправить заявку</button><button type="button" class="ghost" data-a="edit" data-v="${c.id}">Исправить</button>
       <small>Нажимая «Отправить», вы соглашаетесь на <a href="privacy.html" target="_blank" rel="noopener">обработку персональных данных</a>.</small>`}</div>`;
@@ -800,6 +800,7 @@ class Chat {
     this.ctx.flow = 'calc'; this.ctx.rates = this.ctx.rates || []; this.calcNext(); }
   calcNext() {
     const R = Site.data().rates, c = this.ctx;
+    if (!R.perSot.length) { c.area = c.area || 1; c.state = c.state || (R.state[0] || [])[0]; } // цена не зависит от площади
     if (!c.area) { c.step = 'area'; return this.bot('Сколько соток участок? Можно написать числом.', null, [['area:6', '6 соток'], ['area:10', '10 соток'], ['area:15', '15 соток'], ['area:30', '30 соток']]); }
     if (!c.state) {
       c.step = 'state';
@@ -851,8 +852,8 @@ class Chat {
     const parts = [];
     if (c.kind === 'nursery' && cart.length) parts.push('Растения: ' + Site.cartLines().map(x => x.name + (x.qty > 1 ? ' × ' + x.qty : '')).join(', '));
     if (c.service) parts.push('Услуга: ' + c.service);
-    if (c.est && c.est.total) parts.push(`Расчёт: ${c.est.total} (${c.est.area} сот.: ${c.est.items.join(', ')})`);
-    else if (c.area) parts.push(`Участок ${c.area} сот.`);
+    if (c.est && c.est.total) parts.push(`Расчёт: ${c.est.total} (${(c.est.per || []).length ? c.est.area + ' сот.: ' : ''}${c.est.items.join(', ')})`);
+    else if (c.area && Site.data().rates.perSot.length) parts.push(`Участок ${c.area} сот.`);
     if (c.region) parts.push('Место: ' + c.region);
     if (c.budget) parts.push('Бюджет: ' + Site.rub(c.budget));
     if (c.wishes) parts.push('Пожелания: ' + c.wishes);
@@ -879,6 +880,7 @@ class Chat {
       payload: (() => {
         const e = c.est, n = nursery ? Site.nurseryPayload() : null, pl = { via: 'chat', area: c.area || 0, region: c.region || '', budget: c.budget || 0, wishes: c.wishes || '' };
         if (e) Object.assign(pl, { area: e.area, state: e.state, stateId: e.stateId, per: e.per, fixed: e.fixed, works: e.works, total: e.total, sum: e.sum, lines: e.lines });
+        if (e && !(e.per || []).length && !Site.data().rates.perSot.length) { delete pl.state; if (pl.area === 1) pl.area = 0; }
         if (n) Object.assign(pl, { plants: n.plants, lines: (pl.lines || []).concat(n.lines) });
         return pl;
       })()

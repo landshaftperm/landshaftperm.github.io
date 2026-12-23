@@ -230,11 +230,13 @@ function clean_payload(array $p): array {
     $r['utm'] = ['source' => str($utm['source'] ?? '', 60) ?: 'direct', 'medium' => str($utm['medium'] ?? '', 60), 'campaign' => str($utm['campaign'] ?? '', 100)];
     foreach (['via' => 20, 'region' => 100, 'page' => 40, 'wishes' => 600] as $k => $m) if (($v = str($p[$k] ?? '', $m)) !== '') $r[$k] = $v;
     if (($b = num($p['budget'] ?? 0, 0, 1e9)) > 0) $r['budget'] = (int)$b;
-    $area = num($p['area'] ?? 0, 0, 10000); if ($area > 0) $r['area'] = $area;
+    $area = num($p['area'] ?? 0, 0, 10000);
     $per = $ids($p['per'] ?? []); $fix = $ids($p['fixed'] ?? []); $lines = [];
-    if ($area > 0 && ($per || $fix)) {
-        $e = estimate($area, str($p['stateId'] ?? '', 40), $per, $fix);
-        if ($e['lines']) { $r['works'] = $e['items']; $r['state'] = $e['state']; $r['total'] = $e['total']; $r['sum'] = $e['sum']; $lines = $e['lines']; }
+    // площадь и состояние участка важны только для работ «за сотку»
+    if ($area > 0 && ($per || !$fix)) $r['area'] = $area;
+    if (($area > 0 || !$per) && ($per || $fix)) {
+        $e = estimate(max($area, 1), str($p['stateId'] ?? '', 40), $per, $fix);
+        if ($e['lines']) { $r['works'] = $e['items']; if ($per) $r['state'] = $e['state']; $r['total'] = $e['total']; $r['sum'] = $e['sum']; $lines = $e['lines']; }
     }
     $prices = []; foreach (arr(site_content()['plants'] ?? []) as $pl) $prices[(string)($pl['name'] ?? '')] = $pl;
     $plants = [];
@@ -321,7 +323,7 @@ function notify_new(int $id): void {
     if ($l['message']) $txt .= "\nКомментарий: {$l['message']}";
     if (!empty($p['plants'])) $txt .= "\nРастения: " . implode(', ', array_map(fn($x) => $x['name'] . ' × ' . $x['qty'], $p['plants']));
     if (!empty($p['works'])) $txt .= "\nРаботы: " . implode(', ', $p['works']);
-    if (!empty($p['total'])) $txt .= "\nРасчёт: {$p['total']} (" . ($p['area'] ?? '?') . ' сот.)';
+    if (!empty($p['total'])) $txt .= "\nРасчёт: {$p['total']}" . (!empty($p['area']) ? " ({$p['area']} сот.)" : '');
     if (($p['utm']['source'] ?? 'direct') !== 'direct') $txt .= "\nИсточник: {$p['utm']['source']}";
     if (!empty($_SERVER['HTTP_HOST'])) $txt .= "\n\nОткрыть: " . (is_https() ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . rtrim(dirname((string)$_SERVER['SCRIPT_NAME']), '/') . "/admin/#lead-$id";
     notify($txt, 'Новая заявка с сайта №' . $id, true);

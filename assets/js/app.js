@@ -254,7 +254,12 @@ function buildCalc() {
   if (!$('#calcForm')) return;
   $('#cState').innerHTML = R.state.map((s, i) => opt('state', 'radio', s, i === 0)).join('');
   $('#cPer').innerHTML = R.perSot.map((s, i) => opt('per', 'checkbox', s, i === 0, rub(s[2]) + ' за сотку')).join('');
-  $('#cFix').innerHTML = R.fixed.map(s => opt('fix', 'checkbox', s, false, 'от ' + rub(s[2]))).join('');
+  $('#cFix').innerHTML = R.fixed.map((s, i) => opt('fix', 'checkbox', s, !R.perSot.length && i === 0, '≈ ' + rub(s[2]))).join('');
+  // без работ «за сотку» площадь и состояние участка на цену не влияют: прячем эти шаги
+  const noPer = !R.perSot.length, steps = [...$('#calcForm').querySelectorAll('.cstep')];
+  steps[0].hidden = steps[1].hidden = noPer; $('#cPer').hidden = $('#cPer').previousElementSibling.hidden = noPer;
+  $('#cFix').previousElementSibling.textContent = noPer ? 'Отметьте работы' : 'Отдельные объекты';
+  steps.filter(f => !f.hidden).forEach((f, i) => { const n = f.querySelector('legend i'); if (n) n.textContent = i + 1; });
   calc();
 }
 // Единая формула: ей пользуются и калькулятор, и Фёдор
@@ -294,13 +299,14 @@ const modal = $('#modal');
 let leadCtx = {};
 const TITLES = { consult: 'Пригласить дизайнера', project: 'Хочу такой же сад', service: 'Заказать услугу', calc: 'Точная стоимость', nursery: 'Заказ из питомника' };
 function openLead(type, label, payload) {
+  if (type === 'calc' && payload && !(payload.per || []).length) payload = Object.assign({}, payload, { area: 0, state: '', stateId: '' }); // площадь на цену не влияла
   leadCtx = { type, label, payload: payload || {} };
   resetForm($('#modalForm'));
   $('#mTitle').textContent = TITLES[type] || 'Заявка';
   $('#mAddr').hidden = type === 'nursery';
   let extra = '';
   if (type === 'project' || type === 'service') extra = esc(label.replace(/^[^:]+:\s*/, ''));
-  if (type === 'calc' && payload) extra = `Участок ${payload.area} сот., ${esc(String(payload.state).toLowerCase())}. Примерно ${esc(payload.total || '—')}<ul>${payload.works.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+  if (type === 'calc' && payload) extra = `${(payload.per || []).length ? `Участок ${payload.area} сот., ${esc(String(payload.state).toLowerCase())}. ` : ''}Примерно ${esc(payload.total || '—')}<ul>${payload.works.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
   if (type === 'nursery') extra = cartHtml();
   $('#mExtra').innerHTML = extra;
   modal.showModal();
