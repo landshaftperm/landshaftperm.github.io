@@ -429,3 +429,5 @@ a[hidden],li[hidden],section[hidden],.btn[hidden]{display:none!important}
   .info-acts .btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){.svc[data-svc],.svc-ph img,.info-grid img{transition:none}}
+.cont .max-link{font-size:15px;opacity:.85;margin-top:2px}
+.cont .max-link::before{content:"✉ "}

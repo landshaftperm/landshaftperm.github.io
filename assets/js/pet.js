@@ -743,7 +743,7 @@ class Chat {
     if (/^(привет|здравств|добр(ый|ое|ого)|хай|hello|hi)\b/.test(t) && t.length < 25) return this.bot('Здравствуйте! Рад помочь. Что хотите сделать на участке?', null, this.menu());
     if (/(спасибо|благодар)/.test(t)) return this.bot('Пожалуйста! Если что, я тут, у своей лейки.', null, this.menu());
     if (/(оформ|корзин|купить|заказать растен)/.test(t) && Site.cart().length) return this.checkout();
-    if (/(адрес|где вы|контакт|телефон ваш|ваш телефон|как связат|почт|часы работ|позвонить вам)/.test(t)) return this.contacts();
+    if (/(адрес|где вы|контакт|телефон ваш|ваш телефон|у вас телефон|ваш номер|номер телефона|max|макс|как связат|почт|часы работ|позвонить вам)/.test(t)) return this.contacts();
     if (/(перезвон|заявк|свяжитесь|связаться со мной|позвоните мне|запис)/.test(t) || PHONE.test(raw)) {
       const ph = raw.match(PHONE); if (ph && API.normPhone(ph[1])) ctx.phone = ph[1];
       return this.startLead(Site.cart().length ? 'nursery' : 'consult');
@@ -783,7 +783,7 @@ class Chat {
   }
   contacts() {
     const c = Site.data().contacts || {};
-    this.bot(`Телефоны: ${[c.phone1, c.phone2].filter(Boolean).join(', ')}.${c.email ? '\nПочта: ' + c.email + '.' : ''}${c.address ? '\nАдрес: ' + c.address + '.' : ''}\nИли оставьте номер здесь, и мы перезвоним.`, null, [['lead', 'Перезвоните мне'], ['menu', 'Другой вопрос']]);
+    this.bot(`Нам удобнее живой разговор. ${[[c.phone1, c.phone1_who], [c.phone2, c.phone2_who]].filter(x => x[0]).map(([p, w]) => (w ? w + ': ' : '') + p).join('\n')}${c.max1 || c.max2 ? '\nВопрос можно задать и в Max.' : ''}${c.email ? '\nПочта: ' + c.email + '.' : ''}${c.address ? '\nАдрес: ' + c.address + '.' : ''}\nИли оставьте номер здесь, и мы перезвоним.`, null, [['lead', 'Перезвоните мне'], ['menu', 'Другой вопрос']]);
   }
   askPlants() {
     this.bot('С удовольствием подберу. Какое место под посадку?', null, [['tag:тень', 'Тень'], ['tag:солнце', 'Солнце'], ['tag:неприхотливые', 'Без хлопот'], ['tag:живая изгородь', 'Закрыть от соседей']]);
