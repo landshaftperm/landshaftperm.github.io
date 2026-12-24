@@ -181,7 +181,7 @@ const taskRow = (t, ctx) => {
 
 /* ================= Обзор ================= */
 function readiness() {
-  const co = S.company || {}, L = S.launch || {}, C = Object.assign({}, SITE_DEFAULT, S.content || {}), old = list(C.plants).filter(p => ['plants/astilbe.jpg', 'plants/tradescantia.jpg'].includes(p.img)).map(p => p.name);
+  const co = Object.assign({}, SITE_DEFAULT.company, S.company), L = S.launch || {}, C = Object.assign({}, SITE_DEFAULT, S.content || {}), old = list(C.plants).filter(p => ['plants/astilbe.jpg', 'plants/tradescantia.jpg'].includes(p.img)).map(p => p.name);
   return [
     [S.notify_email || (S.tg_token_set && S.tg_chat), 'Уведомления о новых заявках', 'Укажите почту или Telegram, иначе заявку можно пропустить.', '#settings'],
     [co.legal, 'Кто оператор персональных данных', 'ИП или ООО с ИНН для политики и согласия на сайте.', '#settings'],
@@ -432,10 +432,10 @@ function openOrder(id, draft) {
 const contactsNow = () => Object.assign({}, SITE_DEFAULT.contacts, S.contacts || {});
 const qtyTxt = x => `${String(x.qty).replace('.', ',')} ${x.unit || ''}`.trim();
 function orderText(o, t) {
-  return [`${(S.company || {}).name || 'Эксклюзивный ландшафт'}. ${o.title || 'Смета'}`, '', ...o.items.map((x, i) => `${i + 1}. ${x.name}: ${qtyTxt(x)}${x.price ? ` × ${rub(x.price)} = ${rub(x.qty * x.price)}` : ', цену уточним'}`), '', ...(t.d ? [`Скидка: ${rub(t.d)}`] : []), `Итого: ${t.t ? rub(t.t) : 'назовём после уточнения цен'}`, ...(t.paid ? [`Оплачено: ${rub(t.paid)}, осталось ${rub(Math.max(0, t.t - t.paid))}`] : []), ...(o.due_date ? [`Срок: ${fmtDate(o.due_date)}`] : []), ...(o.comment ? ['', o.comment] : []), '', `Вопросы: ${contactsNow().phone1 || ''}`].join('\n');
+  return [`${(Object.assign({}, SITE_DEFAULT.company, S.company)).name || 'Эксклюзивный ландшафт'}. ${o.title || 'Смета'}`, '', ...o.items.map((x, i) => `${i + 1}. ${x.name}: ${qtyTxt(x)}${x.price ? ` × ${rub(x.price)} = ${rub(x.qty * x.price)}` : ', цену уточним'}`), '', ...(t.d ? [`Скидка: ${rub(t.d)}`] : []), `Итого: ${t.t ? rub(t.t) : 'назовём после уточнения цен'}`, ...(t.paid ? [`Оплачено: ${rub(t.paid)}, осталось ${rub(Math.max(0, t.t - t.paid))}`] : []), ...(o.due_date ? [`Срок: ${fmtDate(o.due_date)}`] : []), ...(o.comment ? ['', o.comment] : []), '', `Вопросы: ${contactsNow().phone1 || ''}`].join('\n');
 }
 function printOrder(o, c, t) {
-  const co = S.company || {}, k = contactsNow(), f = document.createElement('iframe'); f.className = 'printer'; f.title = 'Печать сметы';
+  const co = Object.assign({}, SITE_DEFAULT.company, S.company), k = contactsNow(), f = document.createElement('iframe'); f.className = 'printer'; f.title = 'Печать сметы';
   f.srcdoc = `<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Смета${o.id ? ' №' + o.id : ''}</title><style>body{font:14px/1.45 Arial,sans-serif;color:#14221a;margin:28px}h1{font-size:22px;margin:18px 0 4px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ccd5cc;padding:7px 6px;text-align:left;vertical-align:top}th{font-size:12px;color:#566a5d}td.r,th.r{text-align:right;white-space:nowrap}.t{text-align:right;font-size:16px}.m{color:#566a5d}</style>
     <b>${esc(co.name || 'Эксклюзивный ландшафт')}</b><div class="m">${[co.legal, k.phone1, k.email, k.address].filter(Boolean).map(esc).join('<br>')}</div>
     <h1>Смета${o.id ? ' №' + o.id : ''}${o.title ? ': ' + esc(o.title) : ''}</h1><div class="m">от ${today().split('-').reverse().join('.')}${o.due_date ? ', срок ' + o.due_date.split('-').reverse().join('.') : ''}</div>
@@ -602,7 +602,7 @@ function cTabHtml() {
     ${fImg(`team.${i}.img`, 'Фото')}${fText(`team.${i}.name`, 'Имя')}${fText(`team.${i}.role`, 'Чем занимается')}</section>`).join('')}</div>
     ${addBtn('team', { name: '', role: '', img: '' }, 'Человек')}`;
   if (cTab === 'contacts') {
-    const R = C.rates, co = S.company || {};
+    const R = C.rates, co = Object.assign({}, SITE_DEFAULT.company, S.company);
     const rateRows = key => R[key].map((r, i) => `<div class="rrow">${key === 'state' ? '' : `<input data-p="rates.${key}.${i}.0" value="${esc(r[0])}" aria-label="Код" class="code">`}<input data-p="rates.${key}.${i}.1" value="${esc(r[1])}" aria-label="Название"><input type="number" min="0" step="any" data-num data-p="rates.${key}.${i}.2" value="${esc(r[2])}" aria-label="${key === 'state' ? 'Коэффициент' : 'Цена'}">
       ${key === 'state' ? '' : `<button type="button" class="ib del" data-act="del" data-p="rates.${key}" data-i="${i}" aria-label="Удалить">✕</button>`}</div>`).join('');
     return `<div class="cols">
@@ -812,7 +812,7 @@ function rAgents() {
 
 /* ---------- Настройки ---------- */
 function rSettings() {
-  const co = S.company || {}, ln = db.notice;
+  const co = Object.assign({}, SITE_DEFAULT.company, S.company), ln = db.notice;
   $('#view').innerHTML = `<div class="cols">
     <section class="card form"><h2>Уведомления о заявках</h2>
       <p class="small">Без них о новой заявке можно узнать, только открыв CRM.</p>

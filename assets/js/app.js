@@ -371,7 +371,7 @@ on('#mainForm', 'click', e => { if (e.target.closest('[data-again]')) resetForm(
 document.querySelectorAll('form [name=phone]').forEach(i => i.addEventListener('input', () => { if (i.getAttribute('aria-invalid')) { i.closest('label').querySelector('.fld-err')?.remove(); i.removeAttribute('aria-invalid'); } }));
 
 /* ---------- контакты ---------- */
-let company = {};
+let company = Object.assign({}, window.SITE_DEFAULT.company);
 function renderContacts() {
   const c = S.contacts || {};
   document.querySelectorAll('[data-c]').forEach(a => {
@@ -426,7 +426,7 @@ window.Site = {
 const BASE = JSON.stringify(S);
 function applySettings(st) {
   const D = JSON.parse(BASE); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, D);
-  company = st.company || {};
+  company = Object.assign({}, window.SITE_DEFAULT.company, st.company || {});
   // старые настройки (до появления полного редактора)
   const L = st.landing || {};
   ['kicker', 'title', 'lead', 'cta'].forEach(k => { if (L[k]) S.texts[k] = L[k]; });

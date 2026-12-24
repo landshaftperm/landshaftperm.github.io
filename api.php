@@ -433,7 +433,7 @@ function ai_catalog(): array {
         'plants' => $show['nursery'] ?? true ? $f(arr($c['plants'] ?? []), ['name', 'note', 'tags', 'price']) : [],
         'projects' => $f($on('projects'), ['title', 'area', 'text']),
         'steps' => $f(arr($c['steps'] ?? []), ['title', 'text']),
-        'rates' => $c['rates'] ?? [], 'contacts' => $c['contacts'], 'hours' => str(arr(setting('company'))['hours'] ?? '', 100),
+        'rates' => $c['rates'] ?? [], 'contacts' => $c['contacts'], 'hours' => str(arr(setting('company'))['hours'] ?? (site_content()['company']['hours'] ?? ''), 100),
     ];
 }
 
