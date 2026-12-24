@@ -431,3 +431,15 @@ a[hidden],li[hidden],section[hidden],.btn[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.svc[data-svc],.svc-ph img,.info-grid img{transition:none}}
 .cont .max-link{font-size:15px;opacity:.85;margin-top:2px}
 .cont .max-link::before{content:"✉ "}
+
+/* контакты: одна карточка на двоих, кнопки Max */
+.cont li.people{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(205,182,255,.28)}
+.cont .ppl{display:grid;gap:0;flex:1;min-width:0}
+.cont .ppl-h{margin-bottom:6px}
+.cont .person{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 0}
+.cont .person+.person{border-top:1px solid rgba(255,255,255,.12)}
+.cont .person small{flex-basis:100%;color:#dfe9e0;font-size:13.5px}
+.cont .person .tel{font-size:20px;font-weight:600;letter-spacing:.01em}
+.cont a.max-btn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 8px;border-radius:6px;background:#fff;color:#2a2f8a;font-size:14.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.cont a.max-btn:hover{color:#2a2f8a;transform:translateY(-1px);box-shadow:0 6px 16px rgba(85,51,238,.35)}
+.cont a.max-btn img{width:22px;height:22px;border-radius:6px;flex:none}
