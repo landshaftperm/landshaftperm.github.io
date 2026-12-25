@@ -201,6 +201,7 @@ window.SITE_DEFAULT = {
     phone2: '+7 (912) 784-53-55',
     phone2_who: 'Юрий Бобриков · беседки и изделия из дерева',
     max2: 'https://web.max.ru/118960390',
+    vk: 'https://vk.ru/id627459865',
     email: 'kvartira47art@ya.ru',
     address: 'Пермь, м-р Водники, Омутинский пер., 227'
   }

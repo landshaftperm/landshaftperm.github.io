@@ -353,7 +353,7 @@ async function send(form, ctx) {
   if (!API.normPhone(v('phone'))) return fldErr(form, 'Проверьте номер: нужно 10 цифр после +7');
   const btn = form.querySelector('[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Отправляем…';
   form.dataset.uid = form.dataset.uid || newUid();
-  const r = await sendLead({ uid: form.dataset.uid, name: v('name'), phone: v('phone'), address: v('address'), message: v('message'), type: ctx.type, label: ctx.label, payload: ctx.type === 'nursery' ? nurseryPayload() : ctx.payload });
+  const r = await sendLead({ uid: form.dataset.uid, name: v('name'), phone: v('phone'), address: v('address'), message: [fd.getAll('want').length ? 'Интересует: ' + fd.getAll('want').join(', ') : '', v('area') ? 'Площадь: ' + v('area') + ' сот.' : '', v('message')].filter(Boolean).join('\n'), type: ctx.type, label: ctx.label, payload: ctx.type === 'nursery' ? nurseryPayload() : ctx.payload });
   btn.disabled = false; btn.textContent = label;
   if (!r.ok) {
     if (r.field === 'phone') return fldErr(form, r.error);
@@ -382,7 +382,7 @@ function renderContacts() {
     if (/^(vk|max\d?)$/.test(k)) { if (/^https:\/\//.test(v)) a.href = v; else a.hidden = true; }
     if (k === 'address') a.href = 'https://yandex.ru/maps/?text=' + encodeURIComponent(v);
   });
-  document.querySelectorAll('.cont li').forEach(li => { const L = li.querySelectorAll('[data-c]'); if (L.length) li.hidden = [...L].every(a => a.hidden); });
+  document.querySelectorAll('.cont li, .reach-more li').forEach(li => { const L = li.querySelectorAll('[data-c]'); if (L.length) li.hidden = [...L].every(a => a.hidden); });
   document.querySelectorAll('[data-legal]').forEach(e => { if (company.legal) e.textContent = company.legal; });
   document.querySelectorAll('[data-c-text]').forEach(e => { if (c[e.dataset.cText]) e.textContent = c[e.dataset.cText]; });
   if (company.hours && $('#hoursRow')) { $('#hoursRow').hidden = false; $('#hours').textContent = company.hours; }
@@ -455,3 +455,4 @@ renderAll();
   emit('site:ready', { settings: st, demo });
 })();
 }
+

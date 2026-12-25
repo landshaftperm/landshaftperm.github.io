@@ -443,3 +443,37 @@ a[hidden],li[hidden],section[hidden],.btn[hidden]{display:none!important}
 .cont a.max-btn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 8px;border-radius:6px;background:#fff;color:#2a2f8a;font-size:14.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
 .cont a.max-btn:hover{color:#2a2f8a;transform:translateY(-1px);box-shadow:0 6px 16px rgba(85,51,238,.35)}
 .cont a.max-btn img{width:22px;height:22px;border-radius:6px;flex:none}
+
+/* «Связаться с нами»: один блок */
+.cont.reach{display:block;margin-top:24px;padding:20px 22px;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(205,182,255,.28)}
+.reach-h{margin:0 0 4px;font-size:20px;color:#fff}
+.reach .ppl{display:grid}
+.reach-more{list-style:none;margin:6px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:10px}
+.cont .reach-more li{display:flex;gap:12px;align-items:flex-start;padding:0;background:none;border-radius:0}
+.reach-more li[hidden]{display:none}
+.reach-more svg{flex:none;width:20px;height:20px;margin-top:2px;fill:#cdb6ff}
+.reach-more span{display:grid;gap:1px;font-size:16px}
+.reach-more small{color:#bcd0bf;font-size:12.5px}
+.reach-more a{min-height:0}
+/* форма: обязательный телефон */
+.req{color:var(--acc-d);font-weight:700}
+.req-n{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+/* значки Max и ВК без плашек */
+.cont a.max-ico{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;transition:transform .15s}
+.cont a.max-ico img{width:38px;height:38px;border-radius:10px}
+.cont a.max-ico:hover{transform:scale(1.08)}
+.cont a.vk-link{display:inline-flex;align-items:center;gap:12px;margin-top:10px;min-height:44px;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.cont a.vk-link img{width:38px;height:38px;border-radius:10px;flex:none;transition:transform .15s}
+.cont a.vk-link:hover{color:#cdb6ff}
+.cont a.vk-link:hover img{transform:scale(1.08)}
+.cont a.vk-link[hidden]{display:none}
+.reach-more .ri{display:contents}
+/* форма: интересы, адрес, площадь */
+.want{border:0;margin:0 0 12px;padding:0}
+.want legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:500}
+.want-opts{display:flex;flex-wrap:wrap;gap:6px}
+.want-opts span{min-height:40px;padding:4px 12px}
+.f2{gap:12px}
+.f2{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:560px){.f2{grid-template-columns:1fr;gap:0}}
+.reach-more b{font-weight:400}
